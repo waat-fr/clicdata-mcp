@@ -1,0 +1,24 @@
+services:
+  clicdata-mcp:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    networks:
+      - traefik-public
+    labels:
+      - "traefik.enable=true"
+      # Routage HTTPS
+      - "traefik.http.routers.clicdata-mcp.rule=Host(`${MCP_DOMAIN}`)"
+      - "traefik.http.routers.clicdata-mcp.entrypoints=websecure"
+      - "traefik.http.routers.clicdata-mcp.tls.certresolver=letsencrypt"
+      # Service interne
+      - "traefik.http.services.clicdata-mcp.loadbalancer.server.port=8000"
+      # Redirection HTTP → HTTPS
+      - "traefik.http.routers.clicdata-mcp-http.rule=Host(`${MCP_DOMAIN}`)"
+      - "traefik.http.routers.clicdata-mcp-http.entrypoints=web"
+      - "traefik.http.routers.clicdata-mcp-http.middlewares=redirect-to-https"
+      - "traefik.http.middlewares.redirect-to-https.redirectscheme.scheme=https"
+
+networks:
+  traefik-public:
+    external: true

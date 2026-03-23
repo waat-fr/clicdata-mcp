@@ -1,0 +1,1 @@
+"""ClicData MCP Server"""
